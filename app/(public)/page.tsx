@@ -105,7 +105,7 @@ export default async function HomePage({
   const [categories, koreanProducts, ourCollection, homeSections] = await Promise.all([
     listHomepageCategories(),
     getKoreanProducts(12),
-    getOurCollection(12),
+    getOurCollection(80),
     getHomeSectionsWithBanners(),
   ]);
 

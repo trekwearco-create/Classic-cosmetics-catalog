@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import ImageUploader, { type UploadItem } from "@/components/admin/ImageUploader";
 import ShadeEditor, { type ShadeRow } from "@/components/admin/ShadeEditor";
@@ -48,6 +48,38 @@ export default function ProductForm({
 
   const [name, setName] = useState(initial.name);
   const [selectedBrandId, setSelectedBrandId] = useState(initial.brand_id ?? "");
+  const [brandSearch, setBrandSearch] = useState("");
+  const [isBrandDropdownOpen, setIsBrandDropdownOpen] = useState(false);
+  const brandContainerRef = useRef<HTMLDivElement>(null);
+
+  const filteredBrands = useMemo(() => {
+    const query = brandSearch.toLowerCase().trim();
+    if (!query) return brands;
+    return brands.filter((b) => b.name.toLowerCase().includes(query));
+  }, [brands, brandSearch]);
+
+  const selectedBrandObj = useMemo(
+    () => brands.find((b) => b.id === selectedBrandId),
+    [brands, selectedBrandId],
+  );
+
+  useEffect(() => {
+    if (!isBrandDropdownOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (brandContainerRef.current && !brandContainerRef.current.contains(e.target as Node)) {
+        setIsBrandDropdownOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setIsBrandDropdownOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isBrandDropdownOpen]);
 
   // Multi-Category selection
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>(() => {
@@ -230,18 +262,73 @@ export default function ProductForm({
               maxLength={120}
             />
           </label>
-          <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Brand</label>
-            <select
-              value={selectedBrandId}
-              onChange={(e) => setSelectedBrandId(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 p-2.5 text-xs focus:border-[#0C3B25] focus:outline-none"
-            >
-              <option value="">Select Brand (Optional)</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>{b.name}</option>
-              ))}
-            </select>
+          <div className="relative" ref={brandContainerRef}>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">
+              Brand
+            </label>
+
+            <div className="relative">
+              <input
+                type="text"
+                placeholder={selectedBrandObj ? selectedBrandObj.name : "Search brand name..."}
+                value={brandSearch}
+                onFocus={() => setIsBrandDropdownOpen(true)}
+                onChange={(e) => {
+                  setBrandSearch(e.target.value);
+                  setIsBrandDropdownOpen(true);
+                }}
+                aria-label="Search brand"
+                className="w-full rounded-lg border border-gray-200 p-2.5 pr-12 text-xs focus:border-[#0C3B25] focus:outline-none bg-white"
+              />
+              {(selectedBrandId || brandSearch) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBrandId("");
+                    setBrandSearch("");
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 hover:text-red-600"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {selectedBrandObj && (
+              <p className="text-[11px] text-[#0C3B25] font-medium mt-1">
+                Selected Brand: {selectedBrandObj.name}
+              </p>
+            )}
+
+            {isBrandDropdownOpen && (
+              <div className="absolute z-30 mt-1 w-full max-h-48 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg">
+                {filteredBrands.length > 0 ? (
+                  filteredBrands.map((brand) => (
+                    <button
+                      type="button"
+                      key={brand.id}
+                      onClick={() => {
+                        setSelectedBrandId(brand.id);
+                        setBrandSearch(brand.name);
+                        setIsBrandDropdownOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-xs hover:bg-emerald-50 transition-colors flex items-center justify-between ${
+                        selectedBrandId === brand.id
+                          ? "bg-emerald-50 font-semibold text-[#0C3B25]"
+                          : "text-gray-700"
+                      }`}
+                    >
+                      <span>{brand.name}</span>
+                      {selectedBrandId === brand.id && <span>✓</span>}
+                    </button>
+                  ))
+                ) : (
+                  <div className="px-3 py-2.5 text-xs text-gray-400">
+                    No matching brand found
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-semibold text-gray-700 mb-2">
