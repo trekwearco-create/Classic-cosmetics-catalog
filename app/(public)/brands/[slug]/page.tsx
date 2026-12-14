@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import ProductCard from "@/components/public/ProductCard";
-import { searchProductCards, listBrands } from "@/lib/data";
+import PaginatedProductGrid from "@/components/public/PaginatedProductGrid";
+import { searchAllProductCards, listBrands } from "@/lib/data";
 
 export async function generateMetadata({
   params,
@@ -33,7 +33,7 @@ export default async function BrandProductsPage({
   const found = dbBrands.find((b) => b.slug.toLowerCase() === slug.toLowerCase());
   const brandQuery = found ? found.name : decodeURIComponent(slug).replace(/-/g, " ");
   const brandDisplayName = found ? found.name : brandQuery.replace(/\b\w/g, (c) => c.toUpperCase());
-  const products = await searchProductCards({ q: brandQuery, category: null, page: 1 });
+  const products = await searchAllProductCards({ q: brandQuery, category: null });
 
   return (
     <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-hidden py-6">
@@ -81,11 +81,10 @@ export default async function BrandProductsPage({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <PaginatedProductGrid
+          products={products}
+          ariaLabel={`${brandDisplayName} pagination`}
+        />
       )}
     </main>
   );

@@ -420,6 +420,31 @@ export async function searchProductCards(args: SearchArgs): Promise<ProductCardR
   return cachedProductCards(args.q, args.category, args.page);
 }
 
+export async function searchAllProductCards(args: {
+  q: string | null;
+  category: string | null;
+  maxPages?: number;
+}): Promise<ProductCardRow[]> {
+  const maxPages = args.maxPages ?? 8;
+  const all: ProductCardRow[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = await searchProductCards({
+      q: args.q,
+      category: args.category,
+      page,
+    });
+    for (const item of batch) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        all.push(item);
+      }
+    }
+    if (batch.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
 export async function getBestSellers(limit = 8): Promise<ProductCardRow[]> {
   try {
     const supabase = supabasePublic();

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import LoadMore from "@/components/public/LoadMore";
-import ProductCard from "@/components/public/ProductCard";
-import { listCategories, PAGE_SIZE, searchProductCards } from "@/lib/data";
+import PaginatedProductGrid from "@/components/public/PaginatedProductGrid";
+import { listCategories, searchAllProductCards } from "@/lib/data";
 
 type Props = {
   params: Promise<{ slug: string | string[] }>;
@@ -74,13 +73,10 @@ export default async function CategoryPage({ params }: Props) {
   }
 
   // Direct product load for this main category without nested hierarchy checks
-  const products = await searchProductCards({
+  const products = await searchAllProductCards({
     q: null,
     category: category.slug,
-    page: 1,
   });
-
-  const hasMore = products.length === PAGE_SIZE;
 
   return (
     <main className="mt-4 flex flex-col gap-6 pb-14 sm:mt-6 sm:gap-8 px-4 sm:px-6 max-w-7xl mx-auto w-full">
@@ -117,21 +113,10 @@ export default async function CategoryPage({ params }: Props) {
 
       {/* Products Grid or Graceful Empty State */}
       {products && products.length > 0 ? (
-        hasMore ? (
-          <LoadMore
-            q=""
-            category={category.slug}
-            initialPage={1}
-            initialHasMore
-            initialItems={products}
-          />
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        )
+        <PaginatedProductGrid
+          products={products}
+          ariaLabel={`${category.name} pagination`}
+        />
       ) : (
         <div className="py-16 text-center text-[#14532d]">
           <p className="text-base font-serif">No products found in this category yet.</p>

@@ -6,14 +6,12 @@ import CategoryRail from "@/components/public/CategoryRail";
 import ProductRail from "@/components/public/ProductRail";
 import PromoBanners from "@/components/public/PromoBanners";
 import TrustBadges from "@/components/public/TrustBadges";
-import LoadMore from "@/components/public/LoadMore";
-import ProductCard from "@/components/public/ProductCard";
+import PaginatedProductGrid from "@/components/public/PaginatedProductGrid";
 import KoreanBeautyShowcase from "@/components/public/KoreanBeautyShowcase";
 import {
   listCategories,
   listHomepageCategories,
-  PAGE_SIZE,
-  searchProductCards,
+  searchAllProductCards,
   getKoreanProducts,
   getOurCollection,
   getHomeSectionsWithBanners,
@@ -35,15 +33,13 @@ export default async function HomePage({
   const sp = await searchParams;
   const q = sp.q?.trim() || null;
   const category = sp.category?.trim() || null;
-  const page = Math.max(Number(sp.page ?? "1"), 1);
 
   // If the user performed a search or filtered by a category, render the catalog search view
   const isBrowsingAll = !q && !category;
 
   if (!isBrowsingAll) {
     const categories = await listCategories();
-    const products = await searchProductCards({ q, category, page });
-    const hasMore = products.length === PAGE_SIZE;
+    const products = await searchAllProductCards({ q, category });
     const selectedCategory = categories.find((item) => item.slug === category);
 
     return (
@@ -81,20 +77,11 @@ export default async function HomePage({
                 Back to Home
               </Link>
             </div>
-          ) : hasMore ? (
-            <LoadMore
-              q={q ?? ""}
-              category={category ?? ""}
-              initialPage={page}
-              initialHasMore={hasMore}
-              initialItems={products}
-            />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <PaginatedProductGrid
+              products={products}
+              ariaLabel="Search results pagination"
+            />
           )}
         </section>
       </main>
