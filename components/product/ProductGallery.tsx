@@ -56,14 +56,21 @@ export default function ProductGallery({
 
   if (!images || images.length === 0) {
     return (
-      <div className="product-image-empty rounded-2xl border border-gray-200 bg-gray-50 flex items-center justify-center aspect-square text-xs text-gray-400">
+      <div
+        id="product-gallery-top"
+        className="product-image-empty rounded-2xl border border-gray-200 bg-gray-50 flex items-center justify-center aspect-square text-xs text-gray-400 scroll-mt-20"
+      >
         No product images available
       </div>
     );
   }
 
   return (
-    <div className="product-gallery w-full min-w-0" aria-label={`Images of ${productName}`}>
+    <div
+      id="product-gallery-top"
+      className="product-gallery w-full min-w-0 scroll-mt-20"
+      aria-label={`Images of ${productName}`}
+    >
       {/* Scrollable Gallery Track */}
       <div
         ref={trackRef}

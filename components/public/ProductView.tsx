@@ -77,6 +77,14 @@ export default function ProductView({
     setSelectedShade(shade);
     if (shadeSheetRef.current?.open) dismissShadeSheet();
     else closeShadeMenu();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById("product-gallery-top")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    });
   }
 
   function openShadeMenu(button: HTMLButtonElement) {
