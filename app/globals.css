@@ -18,8 +18,10 @@
   --line-strong:  rgba(17,17,17,0.20);
 
   /* Typography */
-  --font-display: var(--font-bodoni), Didot, Georgia, serif;
-  --font-ui:      var(--font-figtree), system-ui, sans-serif;
+  --font-sans-stack: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display:    var(--font-sans-stack);
+  --font-ui:         var(--font-sans-stack);
+  --font-heading:    var(--font-sans-stack);
 
   /* Radii */
   --radius-card:   14px;
@@ -53,8 +55,10 @@
   --color-green-dark:   var(--green-dark);
   --color-surface:      var(--white);
   --color-ink:          var(--ink);
-  --font-display:       var(--font-display);
-  --font-sans:          var(--font-ui);
+  --font-display:       var(--font-sans-stack);
+  --font-sans:          var(--font-sans-stack);
+  --font-serif:         var(--font-sans-stack);
+  --font-heading:       var(--font-sans-stack);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────── */
@@ -68,7 +72,7 @@ html {
 body {
   background: var(--white);
   color: var(--ink);
-  font-family: var(--font-ui);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
@@ -77,8 +81,8 @@ body {
   width: 100%;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);

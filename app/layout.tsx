@@ -1,20 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Figtree } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import Loader from "@/components/ui/Loader";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-bodoni",
-  display: "swap",
-});
-
-const figtree = Figtree({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-figtree",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -50,14 +43,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${figtree.variable}`}>
+    <html lang="en" className={inter.variable}>
       <head>
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
         />
       </head>
-      <body className="min-h-screen w-full overflow-x-hidden overflow-y-auto">
+      <body className="min-h-screen w-full overflow-x-hidden overflow-y-auto font-sans">
         <Loader />
         {children}
       </body>
